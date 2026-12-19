@@ -70,3 +70,10 @@ App gồm 3 phần:
 - **Thêm người được dùng**: tạo user như bước 1.4, rồi chạy trong SQL Editor:
   `insert into public.members (email) values ('email-moi@gmail.com');`
 - **Bỏ quyền một người**: Authentication → Users → xóa user đó.
+- **Đổi email** (ví dụ mẹ đổi sang email mới). Số liệu không gắn với email nên không mất gì:
+  1. Authentication → Users → **Add user** → tạo user với **email mới** + mật khẩu, tích **Auto Confirm User**.
+  2. SQL Editor → chạy (sửa 2 email):
+     `update public.members set email = 'email-moi@gmail.com' where email = 'email-cu@gmail.com';`
+     (hoặc vào **Table Editor** → bảng `members` → bấm vào ô email để sửa)
+  3. Authentication → Users → **xóa user email cũ**.
+  4. Trên điện thoại: app → **Cài đặt** → **Đăng xuất** → đăng nhập bằng email mới.
