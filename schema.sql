@@ -61,6 +61,17 @@ create policy "thanh vien doc sua so lieu" on public.readings
   for all to authenticated
   using (public.is_member()) with check (public.is_member());
 
+-- Cấp quyền cho Data API: chỉ người đã đăng nhập (authenticated) mới chạm tới bảng,
+-- khách chưa đăng nhập (anon) không có quyền gì. RLS ở trên vẫn lọc tiếp theo email.
+-- (Cần khi tắt "Grant API access to new tables automatically" lúc tạo project.)
+grant usage on schema public to authenticated;
+grant select on public.members to authenticated;
+grant select, insert, update on public.settings to authenticated;
+grant select, insert, update on public.readings to authenticated;
+revoke all on public.members, public.settings, public.readings from anon;
+revoke execute on function public.is_member() from public, anon;
+grant execute on function public.is_member() to authenticated;
+
 -- 4. SỬA 2 EMAIL NÀY rồi mới bấm Run
 insert into public.members (email) values
   ('email-cua-me@gmail.com'),

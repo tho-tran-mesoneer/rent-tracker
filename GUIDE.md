@@ -15,6 +15,10 @@ App gồm 3 phần:
    - Name: `rent-tracker`
    - Database Password: bấm **Generate**, rồi lưu mật khẩu này lại (hiếm khi cần dùng).
    - Region: **Southeast Asia (Singapore)**
+   - Phần **Data access** (nếu có):
+     - ✅ **Enable Data API**: bật
+     - ⬜ **Grant API access to new tables automatically**: để tắt (`schema.sql` tự cấp quyền đúng)
+     - ✅ **Enable RLS on new tables automatically**: bật
    - Bấm **Create new project**, chờ khoảng 2 phút.
 3. Menu trái → **SQL Editor** → **New query**:
    - Mở file `schema.sql`, copy toàn bộ rồi dán vào.
