@@ -303,7 +303,7 @@ const chips=list=>list.map(d=>`<button class="chip" data-go="${d.k}">${mShort(d.
 function renderAux(){
   // công nợ
   const rows=IDS.map(id=>({id,rm:room(id),list:unpaid(id)})).filter(x=>x.list.length)
-    .map(x=>({...x,sum:x.list.reduce((a,d)=>a+d.amt,0)})).sort((a,b)=>b.list.length-a.list.length||b.sum-a.sum);
+    .map(x=>({...x,sum:x.list.reduce((a,d)=>a+d.amt,0)}));
   const max=Math.max(1,...rows.map(r=>r.sum)),all=rows.reduce((a,r)=>a+r.sum,0);
   $('#debtSum').textContent=rows.length?`${rows.length} phòng còn nợ · tổng ${vnd(all)}đ`:'Không phòng nào còn nợ.';
   $('#debts').innerHTML=rows.map(r=>`<div class="drow">
