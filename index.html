@@ -125,6 +125,15 @@ textarea{min-height:90px;resize:vertical}
 .hist td{text-align:right;padding:6px 4px;border-top:1px solid var(--line);white-space:nowrap;font-size:15px}
 .hist tr.on td{font-weight:700}.hist .neg{color:var(--red)}
 .scroll{overflow-x:auto}
+.qr{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.qr>b{font-size:15px;padding-bottom:12px}
+.qr label{display:block;font-size:12px;color:var(--mute);margin:0 0 2px 2px}
+.qr input{font-size:18px;font-variant-numeric:tabular-nums}
+.qr input.qn{border-color:var(--slate);border-width:2px}
+.qr .qo{margin-bottom:4px}
+.qr small{grid-column:2/-1;font-size:13px;color:var(--mute);min-height:18px}
+.qr small.err{color:var(--red)}
+#qDlg .db{gap:0;padding-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -162,6 +171,7 @@ textarea{min-height:90px;resize:vertical}
   <div class="bar"><i id="barI"></i></div>
   <p id="cnt">0/9 phòng đã thu</p>
   <div class="acts">
+    <button id="quick" class="pri">Nhập nhanh điện nước</button>
     <button id="copyAll">Sao chép bảng tổng hợp</button>
     <button id="openSet">Cài đặt giá và phòng</button>
   </div>
@@ -223,6 +233,13 @@ textarea{min-height:90px;resize:vertical}
   <div class="df"><button id="shareMsg">Gửi tin nhắn</button><button id="shareImg" class="pri">Gửi ảnh</button></div>
 </dialog>
 
+<dialog id="qDlg">
+  <div class="dh"><h2 id="qTitle">Nhập nhanh</h2><button type="button" class="ghost" id="qClose">Xong</button></div>
+  <form id="qForm" class="db" autocomplete="off">
+    <p class="tip">Gõ số rồi bấm <b>Tiếp</b> (↵) trên bàn phím để sang ô sau. Số tự lưu, ô trống là chưa nhập.</p>
+    <div id="qList"></div>
+  </form>
+</dialog>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -357,6 +374,7 @@ function refresh(){
     if(ow.length)oe.innerHTML=`<span>Còn nợ ${ow.length} tháng trước · <b>${vnd(ow.reduce((a,d)=>a+d.amt,0))}đ</b></span><div class="chips">${chips(ow)}</div>`;
   }
   renderAux();
+  if(qd.open)qUpdate();
   $('#total').textContent=vnd(total);$('#got').textContent=vnd(got);$('#left').textContent=vnd(total-got);
   $('#barI').style.width=(total?got/total*100:0)+'%';
   $('#cnt').textContent=`${paid}/${act} phòng đã thu`+(act<N?` · ${N-act} phòng trống`:'');
@@ -442,6 +460,43 @@ $('#prev').onclick=()=>{cur=shift(cur,-1);render()};
 $('#next').onclick=()=>{cur=shift(cur,1);render()};
 
 /* ---------- settings dialog ---------- */
+/* ---------- nhập nhanh ---------- */
+const qd=$('#qDlg');
+function qCell(id,t,c){
+  const old=c[t+'o'],nm=t==='e'?'Điện':'Nước';
+  // chưa có số tháng trước (tháng đầu): hiện thêm ô số cũ
+  const o=old==null?`<input class="qo" id="q${t}o${id}" data-id="${id}" data-f="${t}o" inputmode="decimal" enterkeyhint="next" placeholder="số cũ" aria-label="${nm} số tháng trước phòng ${id}">`:'';
+  return `<div><label for="q${t}n${id}">${nm}${old==null?' (cũ → mới)':' · cũ '+esc(vnd(old))}</label>${o}<input class="qn" id="q${t}n${id}" data-id="${id}" data-f="${t}n" inputmode="decimal" enterkeyhint="next" value="${c[t+'n']??''}" placeholder="số mới"></div>`;
+}
+function openQuick(){
+  $('#qTitle').textContent='Nhập nhanh · '+mText(cur);
+  const ids=IDS.filter(id=>{const c=calc(id);return !c.rm.vacant||c.active});
+  $('#qList').innerHTML=ids.map(id=>{const c=calc(id);return `<div class="qr" data-q="${id}"><b>${esc(c.rm.name)}</b>${qCell(id,'e',c)}${qCell(id,'w',c)}<small data-qu></small></div>`}).join('');
+  qd.showModal();qUpdate();
+  const first=[...$('#qList').querySelectorAll('input')].find(i=>!i.value);
+  (first||$('#qList input'))?.focus();
+}
+function qUpdate(){
+  for(const row of $('#qList').querySelectorAll('[data-q]')){
+    const c=calc(row.dataset.q),u=row.querySelector('[data-qu]');
+    const bad=(c.eu!=null&&c.eu<0)||(c.wu!=null&&c.wu<0);
+    u.classList.toggle('err',bad);
+    u.textContent=bad?'Số mới nhỏ hơn số cũ, kiểm tra lại'
+      :c.eu==null&&c.wu==null?'':`${c.eu??'?'} kWh · ${c.wu??'?'} m³ · tổng ${vnd(c.total)}đ`;
+  }
+}
+// Enter / Tiếp: sang ô kế tiếp; ô cuối thì đóng bàn phím
+$('#qForm').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;e.preventDefault();
+  const all=[...$('#qList').querySelectorAll('input')],i=all.indexOf(e.target);
+  e.target.dispatchEvent(new Event('change',{bubbles:true}));
+  if(all[i+1])all[i+1].focus();else e.target.blur();
+});
+$('#qForm').onsubmit=e=>e.preventDefault();
+$('#quick').onclick=openQuick;
+$('#qClose').onclick=()=>{document.activeElement?.blur();qd.close();render()};
+qd.addEventListener('close',()=>render());
+
 const sd=$('#setDlg');
 function openSettings(){
   $('#sName').value=S.name||'';$('#sE').value=S.eP?vnd(S.eP):'';$('#sW').value=S.wP?vnd(S.wP):'';$('#sNote').value=S.note||'';
