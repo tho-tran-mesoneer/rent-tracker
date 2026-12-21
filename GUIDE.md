@@ -50,7 +50,7 @@ App gồm 3 phần:
 1. Mở link app bằng **Chrome**.
 2. Bấm **⋮** (góc trên bên phải) → **Cài đặt ứng dụng** (hoặc **Thêm vào màn hình chính**).
 3. Mở biểu tượng **Tiền trọ** ở màn hình chính → đăng nhập bằng email và mật khẩu của mẹ (chỉ cần một lần).
-4. Lần đầu dùng: bấm **Kiểm tra cài đặt** để sửa giá điện, giá nước, tiền phòng và tên người thuê → **Lưu cài đặt**.
+4. Lần đầu dùng: bấm **Kiểm tra cài đặt** để sửa giá điện, nước, rác, tiền phòng từng phòng (hoặc nhập *Tiền phòng chung* → **Áp cho cả 9 phòng**) và tên người thuê → **Lưu cài đặt**.
 
 ## Dùng hằng tháng
 
@@ -61,6 +61,9 @@ App gồm 3 phần:
 - Mục **Phòng còn nợ** cho biết phòng nào nợ mấy tháng, tổng bao nhiêu.
 
 ## Lưu ý
+
+- **Cập nhật tiền rác (chỉ làm 1 lần, nếu database tạo trước khi có tiền rác)**: SQL Editor → chạy
+  `alter table public.readings add column if not exists trash bigint;`
 
 - **Sao lưu**: Supabase gói miễn phí không tự sao lưu. Mỗi tháng vào **Cài đặt** → **Tải bản sao lưu**, rồi gửi file vào Zalo "My Documents" hoặc Google Drive.
   Khi cần, bấm **Khôi phục từ bản sao lưu**. Cách này cũng dùng được với file sao lưu tải từ bản app cũ trên Claude.

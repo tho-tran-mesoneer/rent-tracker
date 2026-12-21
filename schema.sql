@@ -22,12 +22,16 @@ create table if not exists public.readings (
   w_old numeric,
   w_new numeric,
   rent bigint,              -- tiền phòng tháng đó
+  trash bigint,             -- tiền rác tháng đó
   e_price bigint,           -- giá điện tháng đó
   w_price bigint,           -- giá nước tháng đó
   paid boolean not null default false,
   updated_at timestamptz not null default now(),
   primary key (month, room)
 );
+
+-- Database tạo từ bản cũ (chưa có cột tiền rác): thêm cột
+alter table public.readings add column if not exists trash bigint;
 
 -- Người đang đăng nhập có trong danh sách members không
 create or replace function public.is_member()

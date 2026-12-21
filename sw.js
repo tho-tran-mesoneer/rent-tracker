@@ -1,5 +1,5 @@
 // Cho app mở được khi mất mạng. Trang của app: lấy bản mới khi có mạng, dùng bản đã lưu khi mất mạng.
-const C = 'tientro-v2';
+const C = 'tientro-v3';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
